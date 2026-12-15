@@ -21,7 +21,7 @@
       </label>
       <label>Period (minutes)
         <select name="period">
-          {% for option in [2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 60] %}
+          {% for option in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 60] %}
             <option value="{{ option }}" {% if period|int == option %}selected{% endif %}>{{ option }}</option>
           {% endfor %}
         </select>
@@ -38,7 +38,7 @@
       <div class="error">{{ error }}</div>
     {% elif matches %}
       <table>
-        <thead><tr><th>Symbol</th><th>Open gap</th><th>{{ period }}m change</th><th>Price</th><th>VWAP</th><th>EMA 9</th><th>EMA 20</th></tr></thead>
+        <thead><tr><th>Symbol</th><th>Open gap</th><th>{{ period }}m change</th><th>Price</th><th>VWAP</th><th>EMA 9</th><th>EMA 20</th><th>Candles</th></tr></thead>
         <tbody>
           {% for stock in matches %}
             <tr>
@@ -49,6 +49,7 @@
               <td>{{ "%.2f"|format(stock.vwap) if stock.vwap is not none else "N/A" }}</td>
               <td>{{ "%.2f"|format(stock.ema9) if stock.ema9 is not none else "N/A" }}</td>
               <td>{{ "%.2f"|format(stock.ema20) if stock.ema20 is not none else "N/A" }}</td>
+              <td>{{ stock.candle_count }}</td>
             </tr>
           {% endfor %}
         </tbody>

@@ -217,22 +217,21 @@ def find_matching_stocks(
                 or current["vwap"] <= old["vwap"]
             ):
                 continue
-            if check_ema9 and (
-                current["ema9"] is None or old["ema9"] is None
-                or current["ema9"] >= current["price"]
+            ema9_ready = current["ema9"] is not None and old["ema9"] is not None
+            ema20_ready = current["ema20"] is not None and old["ema20"] is not None
+            if check_ema9 and ema9_ready and (
+                current["ema9"] >= current["price"]
                 or current["ema9"] <= old["ema9"]
             ):
                 continue
-            if check_ema20 and (
-                current["ema20"] is None or old["ema20"] is None
-                or current["ema20"] >= current["price"]
+            if check_ema20 and ema20_ready and (
+                current["ema20"] >= current["price"]
                 or current["ema20"] <= old["ema20"]
             ):
                 continue
             if (
-                check_ema9 and check_ema20
-                and (current["ema9"] is None or current["ema20"] is None
-                     or current["ema9"] <= current["ema20"])
+                check_ema9 and check_ema20 and ema9_ready and ema20_ready
+                and current["ema9"] <= current["ema20"]
             ):
                 continue
             matches.append({
@@ -245,6 +244,7 @@ def find_matching_stocks(
                 "vwap": current["vwap"],
                 "ema9": current["ema9"],
                 "ema20": current["ema20"],
+                "candle_count": len(_history.get(symbol, ())),
             })
         matches.sort(key=lambda item: item["price_change_pct"], reverse=True)
         return matches[:50], len(matches), _last_poll_at, _error

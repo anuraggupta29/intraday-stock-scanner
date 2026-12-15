@@ -21,8 +21,8 @@ def index():
         period = int(request.args.get("period", "2"))
         if threshold < 0 or threshold > 2 or round(threshold * 10) != threshold * 10:
             raise ValueError("Threshold must be between 0.0 and 2.0 percent in 0.1 steps")
-        if period not in (2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 60):
-            raise ValueError("Choose a period from 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, or 60 minutes")
+        if period not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 60):
+            raise ValueError("Choose a period from 1 through 10, 15, 20, 30, or 60 minutes")
         check_ema9 = request.args.get("ema9") == "on" if request.args else True
         check_ema20 = request.args.get("ema20") == "on" if request.args else True
         check_vwap = request.args.get("vwap") == "on" if request.args else True
