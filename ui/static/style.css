@@ -1,0 +1,131 @@
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  padding: 2rem;
+  color: #1f2937;
+  background: #f8fafc;
+  box-sizing: border-box;
+}
+
+.card {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+  background: #fff;
+  box-sizing: border-box;
+  text-align: center;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 1.4rem;
+}
+
+.metric {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.metric:last-child {
+  border-bottom: none;
+}
+
+.label {
+  color: #6b7280;
+}
+
+.value {
+  font-weight: 600;
+}
+
+.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 0.75rem;
+  border-radius: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: #4b5563;
+}
+
+.checkbox-row {
+  display: flex;
+  flex: 1 0 100%;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding: 0.25rem 0;
+}
+
+.checkbox-row label {
+  flex-direction: row;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.filters input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.35rem 0 0;
+}
+
+.filters input:not([type="checkbox"]),
+.filters select,
+.filters button {
+  padding: 0.45rem;
+  font: inherit;
+}
+
+th, td {
+  padding: 0.6rem;
+  text-align: right;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+
+th:first-child, td:first-child {
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 1rem 0.5rem;
+  }
+
+  .card {
+    padding: 1rem 0.5rem;
+    overflow-x: auto;
+  }
+
+  .filters {
+    gap: 0.75rem;
+  }
+}

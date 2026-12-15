@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Intraday stock scan</title>
+  <link rel="stylesheet" href="{{ url_for('ui.static', filename='style.css') }}">
+</head>
+<body>
+  <div class="card">
+    <h1>Intraday stock scan (NSE)</h1>
+    <p>Polling every 30 seconds. Last update: {{ updated_at.strftime('%H:%M:%S IST') if updated_at else 'Waiting for first scan' }}. Next refresh in <strong id="refresh-countdown">30</strong>s. Indicators build from candles observed since this app started.</p>
+    <p><strong>{{ match_count }}</strong> stocks match the selected conditions. Showing up to 50, sorted by price increase.</p>
+    <form method="get" class="filters">
+      <label>Gain threshold (%)
+        <select name="threshold">
+          {% for step in range(21) %}
+            {% set option = "%.1f"|format(step / 10) %}
+            <option value="{{ option }}" {% if threshold|float == option|float %}selected{% endif %}>{{ option }}%</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Period (minutes)
+        <select name="period">
+          {% for option in [2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 60] %}
+            <option value="{{ option }}" {% if period|int == option %}selected{% endif %}>{{ option }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="checkbox-row">
+        <label><input type="checkbox" name="ema9" {% if check_ema9 %}checked{% endif %}> Check EMA 9</label>
+        <label><input type="checkbox" name="ema20" {% if check_ema20 %}checked{% endif %}> Check EMA 20</label>
+        <label><input type="checkbox" name="vwap" {% if check_vwap %}checked{% endif %}> Check VWAP</label>
+        <label><input type="checkbox" name="day_gap" {% if check_day_gap %}checked{% endif %}> Require opening gap &gt; 1%</label>
+      </div>
+      <button type="submit">Apply filters</button>
+    </form>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% elif matches %}
+      <table>
+        <thead><tr><th>Symbol</th><th>Open gap</th><th>{{ period }}m change</th><th>Price</th><th>VWAP</th><th>EMA 9</th><th>EMA 20</th></tr></thead>
+        <tbody>
+          {% for stock in matches %}
+            <tr>
+              <td><a href="{{ stock.chart_url }}" target="_blank" rel="noopener noreferrer">{{ stock.symbol }}</a></td>
+              <td>{{ ("%.2f"|format(stock.gap_pct) ~ "%") if stock.gap_pct is not none else "N/A" }}</td>
+              <td>{{ "%.2f"|format(stock.price_change_pct) }}%</td>
+              <td>{{ "%.2f"|format(stock.price) }}</td>
+              <td>{{ "%.2f"|format(stock.vwap) if stock.vwap is not none else "N/A" }}</td>
+              <td>{{ "%.2f"|format(stock.ema9) if stock.ema9 is not none else "N/A" }}</td>
+              <td>{{ "%.2f"|format(stock.ema20) if stock.ema20 is not none else "N/A" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No stocks currently match the scan rules.</p>
+    {% endif %}
+  </div>
+  <script>
+    let secondsLeft = 30;
+    const countdown = document.getElementById("refresh-countdown");
+    window.setInterval(() => {
+      secondsLeft -= 1;
+      countdown.textContent = secondsLeft;
+      if (secondsLeft <= 0) window.location.reload();
+    }, 1000);
+  </script>
+</body>
+</html>
