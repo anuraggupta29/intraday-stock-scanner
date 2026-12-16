@@ -9,7 +9,7 @@
   <div class="card">
     <h1>Intraday stock scan (NSE)</h1>
     <p>Polling every 30 seconds. Last update: {{ updated_at.strftime('%H:%M:%S IST') if updated_at else 'Waiting for first scan' }}. Next refresh in <strong id="refresh-countdown">30</strong>s. Indicators build from candles observed since this app started.</p>
-    <p><strong>{{ match_count }}</strong> stocks match the selected conditions. Showing up to 50, sorted by price increase.</p>
+    <p><strong>{{ match_count }}</strong> stocks match the selected conditions. Showing up to 30 per category, sorted by price increase.</p>
     <form method="get" class="filters">
       <label>Gain threshold (%)
         <select name="threshold">
@@ -36,24 +36,33 @@
     </form>
     {% if error %}
       <div class="error">{{ error }}</div>
-    {% elif matches %}
-      <table>
-        <thead><tr><th>Symbol</th><th>Open gap</th><th>{{ period }}m change</th><th>Price</th><th>VWAP</th><th>EMA 9</th><th>EMA 20</th><th>Candles</th></tr></thead>
-        <tbody>
-          {% for stock in matches %}
-            <tr>
-              <td><a href="{{ stock.chart_url }}" target="_blank" rel="noopener noreferrer">{{ stock.symbol }}</a></td>
-              <td>{{ ("%.2f"|format(stock.gap_pct) ~ "%") if stock.gap_pct is not none else "N/A" }}</td>
-              <td>{{ "%.2f"|format(stock.price_change_pct) }}%</td>
-              <td>{{ "%.2f"|format(stock.price) }}</td>
-              <td>{{ "%.2f"|format(stock.vwap) if stock.vwap is not none else "N/A" }}</td>
-              <td>{{ "%.2f"|format(stock.ema9) if stock.ema9 is not none else "N/A" }}</td>
-              <td>{{ "%.2f"|format(stock.ema20) if stock.ema20 is not none else "N/A" }}</td>
-              <td>{{ stock.candle_count }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    {% elif match_count %}
+      {% for category, stocks in groups.items() %}
+        <section class="stock-group">
+          <h2>{{ category }} <small>({{ category_counts[category] }} matches)</small></h2>
+          {% if stocks %}
+            <table>
+              <thead><tr><th>Symbol</th><th>Open gap</th><th>{{ period }}m change</th><th>Price</th><th>VWAP</th><th>EMA 9</th><th>EMA 20</th><th>Candles</th></tr></thead>
+              <tbody>
+                {% for stock in stocks %}
+                  <tr>
+                    <td><a href="{{ stock.chart_url }}" target="_blank" rel="noopener noreferrer">{{ stock.symbol }}</a></td>
+                    <td>{{ ("%.2f"|format(stock.gap_pct) ~ "%") if stock.gap_pct is not none else "N/A" }}</td>
+                    <td>{{ "%.2f"|format(stock.price_change_pct) }}%</td>
+                    <td>{{ "%.2f"|format(stock.price) }}</td>
+                    <td>{{ "%.2f"|format(stock.vwap) if stock.vwap is not none else "N/A" }}</td>
+                    <td>{{ "%.2f"|format(stock.ema9) if stock.ema9 is not none else "N/A" }}</td>
+                    <td>{{ "%.2f"|format(stock.ema20) if stock.ema20 is not none else "N/A" }}</td>
+                    <td>{{ stock.candle_count }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p>No matching stocks in this group.</p>
+          {% endif %}
+        </section>
+      {% endfor %}
     {% else %}
       <p>No stocks currently match the scan rules.</p>
     {% endif %}

@@ -58,6 +58,21 @@ table {
   font-size: 0.9rem;
 }
 
+.stock-group {
+  margin: 1.75rem 0;
+  text-align: left;
+}
+
+.stock-group h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+}
+
+.stock-group h2 small {
+  color: #6b7280;
+  font-weight: 500;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;

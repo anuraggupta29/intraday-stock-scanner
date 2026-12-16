@@ -18,6 +18,11 @@ API_BASE = "https://api.upstox.com"
 MARKET_TZ = ZoneInfo("Asia/Kolkata")
 POLL_SECONDS = 30
 NIFTY_500_CSV = Path(__file__).resolve().parents[2] / "ind_nifty500list.csv"
+CAP_CSVS = {
+    "Large cap (Nifty 100)": Path(__file__).resolve().parents[2] / "ind_nifty100list.csv",
+    "Midcap (Nifty Midcap 150)": Path(__file__).resolve().parents[2] / "ind_niftymidcap150list.csv",
+    "Smallcap (Nifty Smallcap 250)": Path(__file__).resolve().parents[2] / "ind_niftysmallcap250list.csv",
+}
 logger = logging.getLogger(__name__)
 _lock = threading.Lock()
 _last_poll = 0.0
@@ -26,13 +31,14 @@ _state_date = datetime.now(MARKET_TZ).date()
 _error: str | None = None
 _instruments: dict[str, str] | None = None
 _company_names: dict[str, str] = {}
+_cap_categories: dict[str, str] = {}
 # Completed minute candles observed since this process started.
 _history: dict[str, deque] = {}
 
 
 def _configured_instruments() -> dict[str, str]:
     """Load Nifty 500 symbols and ISINs from the local NSE constituent CSV."""
-    global _company_names
+    global _company_names, _cap_categories
     if not NIFTY_500_CSV.exists():
         raise ValueError(f"Nifty 500 constituent file not found: {NIFTY_500_CSV}")
     result = {}
@@ -45,7 +51,21 @@ def _configured_instruments() -> dict[str, str]:
                 _company_names[symbol] = row.get("Company Name", "").strip() or symbol
     if not result:
         raise ValueError(f"No equity instruments found in {NIFTY_500_CSV.name}")
+    _cap_categories = _load_cap_categories()
     return result
+
+
+def _load_cap_categories() -> dict[str, str]:
+    categories = {}
+    for category, csv_path in CAP_CSVS.items():
+        if not csv_path.exists():
+            raise ValueError(f"Market-cap constituent file not found: {csv_path.name}")
+        with csv_path.open(encoding="utf-8-sig", newline="") as csv_file:
+            for row in csv.DictReader(csv_file):
+                symbol = row.get("Symbol", "").strip().upper()
+                if symbol:
+                    categories[symbol] = category
+    return categories
 
 
 def _get_bulk_ohlc(instruments: dict[str, str], interval: str) -> dict:
@@ -182,7 +202,7 @@ def find_matching_stocks(
     check_ema20: bool = True,
     check_vwap: bool = True,
     check_day_gap: bool = True,
-) -> tuple[list[dict], int, datetime | None, str | None]:
+) -> tuple[dict[str, list[dict]], dict[str, int], int, datetime | None, str | None]:
     """Poll at most once every 30 seconds and return matching stocks."""
     global _last_poll, _last_poll_at, _error
     with _lock:
@@ -247,4 +267,15 @@ def find_matching_stocks(
                 "candle_count": len(_history.get(symbol, ())),
             })
         matches.sort(key=lambda item: item["price_change_pct"], reverse=True)
-        return matches[:50], len(matches), _last_poll_at, _error
+        category_counts = {category: 0 for category in CAP_CSVS}
+        for item in matches:
+            item["cap_category"] = _cap_categories.get(item["symbol"])
+            if item["cap_category"] in category_counts:
+                category_counts[item["cap_category"]] += 1
+        groups = {
+            category: [
+                item for item in matches if item["cap_category"] == category
+            ][:30]
+            for category in CAP_CSVS
+        }
+        return groups, category_counts, len(matches), _last_poll_at, _error

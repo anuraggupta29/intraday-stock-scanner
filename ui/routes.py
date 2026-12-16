@@ -27,7 +27,7 @@ def index():
         check_ema20 = request.args.get("ema20") == "on" if request.args else True
         check_vwap = request.args.get("vwap") == "on" if request.args else True
         check_day_gap = request.args.get("day_gap") == "on" if request.args else True
-        matches, match_count, updated_at, error = find_matching_stocks(
+        groups, category_counts, match_count, updated_at, error = find_matching_stocks(
             threshold=threshold,
             period=period,
             check_ema9=check_ema9,
@@ -36,7 +36,8 @@ def index():
             check_day_gap=check_day_gap,
         )
         return render_template(
-            "index.html", matches=matches, match_count=match_count,
+            "index.html", groups=groups, category_counts=category_counts,
+            match_count=match_count,
             updated_at=updated_at, error=error,
             threshold=threshold, period=period,
             check_ema9=check_ema9, check_ema20=check_ema20,
@@ -45,7 +46,8 @@ def index():
     except Exception as exc:
         logger.exception("Stock scan failed")
         return render_template(
-            "index.html", matches=[], match_count=0, updated_at=None, error=str(exc),
+            "index.html", groups={}, category_counts={}, match_count=0,
+            updated_at=None, error=str(exc),
             threshold=request.args.get("threshold", "0.2"),
             period=request.args.get("period", "2"),
             check_ema9=request.args.get("ema9") == "on",
